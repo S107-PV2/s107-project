@@ -14,8 +14,8 @@ pipeline {
                     $class: 'GitSCM',
                     branches: [[name: '*/main']],
                     userRemoteConfigs: [[
-                        url: 'https://github.com/thmsVDC/INATEL-engenharia-de-software.git',
-                        credentialsId: 'github-pat'
+                        url: 'https://github.com/S107-PV2/s107-project.git',
+                        credentialsId: 'PAT_Jenkins'
                     ]]
                 ])
             }
