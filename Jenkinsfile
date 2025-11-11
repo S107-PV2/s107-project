@@ -12,7 +12,7 @@ pipeline {
                 echo "📦 Clonando repositório..."
                 checkout([
                     $class: 'GitSCM',
-                    branches: [[name: '*/main']],
+                    branches: [[name: '*/ajustes-no-jenkins']],
                     userRemoteConfigs: [[
                         url: 'https://github.com/S107-PV2/s107-project.git',
                         credentialsId: 'github-pat'
