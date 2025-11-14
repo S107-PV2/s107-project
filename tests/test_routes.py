@@ -150,7 +150,7 @@ def test_multiple_guesses_in_sequence():
 @pytest.mark.asyncio
 @patch("httpx.AsyncClient.get")
 async def test_get_random_flag_api_format(mock_get):
-    # simula resposta da API real
+    # simula resposta da API reall
     mock_response = MagicMock()
     mock_response.json.return_value = [
         {
