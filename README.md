@@ -65,5 +65,20 @@ Para rodar os testes do projeto, utilize o framework `pytest`. Os testes utiliza
 - O uso do `TestClient` permite testar rotas FastAPI sem a necessidade de rodar o servidor manualmente.
 - Para funções assíncronas, utilize mocks com bibliotecas como `unittest.mock` para simular o comportamento esperado e controlar os retornos durante os testes.
 
+## Questão 2 — Imagem Docker Publicada no Docker Hub
+
+A imagem referente ao sistema desenvolvido no projeto de DevOps está disponível publicamente no Docker Hub.
+
+**Repositório Docker Hub:**  
+[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-felipesouzasi%2Fprojeto--devops-blue)](https://hub.docker.com/r/felipesouzasi/projeto-devops)
+
+
+**Tag utilizada:** `1.0`
+
+### Para baixar a imagem:
+```bash
+docker pull felipesouzasi/projeto-devops:1.0
+```
+
 ## Licença
 Este projeto está licenciado sob a Licença MIT. Veja o arquivo LICENSE para mais detalhes.
