@@ -75,7 +75,7 @@ A imagem referente ao sistema desenvolvido no projeto de DevOps está disponíve
 
 **Tag utilizada:** `1.0`
 
-### 📥 Para baixar a imagem:
+### Para baixar a imagem:
 ```bash
 docker pull felipesouzasi/projeto-devops:1.0
 ```
