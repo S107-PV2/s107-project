@@ -1,8 +1,10 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from flag_api import get_random_flag, get_countries_name
+from database import get_db
 
 import os
 from fastapi.templating import Jinja2Templates
@@ -50,3 +52,19 @@ async def guess(request: Request):
 async def get_names():
     countries = await get_countries_name()
     return countries
+
+
+@router.post("/login")
+async def login(request: Request, db: AsyncSession = Depends(get_db)):
+    data = await request.json()
+    name = data.get("name")
+    email = data.get("email")
+    password = data.get("password")
+
+    await db.execute(
+        "INSERT INTO users (name, email, password) VALUES (:name, :email, :password)",
+        {"name": name, "email": email, "password": password}
+    )
+    await db.commit()
+
+    return {"message": "Account created successfully"}
