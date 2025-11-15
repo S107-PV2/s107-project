@@ -78,7 +78,7 @@ A imagem referente ao sistema desenvolvido no projeto de DevOps está disponíve
 ### 📥 Para baixar a imagem:
 ```bash
 docker pull felipesouzasi/projeto-devops:1.0
-
+```
 
 ## Licença
 Este projeto está licenciado sob a Licença MIT. Veja o arquivo LICENSE para mais detalhes.
