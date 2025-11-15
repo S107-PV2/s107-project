@@ -26,15 +26,6 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 
-
-  mailhog:
-    image: mailhog/mailhog:latest
-    container_name: s107-project-mailhog
-    restart: unless-stopped
-    ports:
-      - "1025:1025"
-      - "8025:8025"
-
 networks:
   default:
     driver: bridge
