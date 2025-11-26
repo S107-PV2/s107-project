@@ -17,6 +17,17 @@ services:
     depends_on:
       - web
 
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: s107-project-jenkins
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
   portainer:
     image: portainer/portainer-ce:latest
     container_name: s107-project-portainer
@@ -26,6 +37,9 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 
+volumes:
+  jenkins_data:
+  
 networks:
   default:
     driver: bridge
