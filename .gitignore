@@ -363,3 +363,10 @@ pyrightconfig.json
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/node,python,visualstudiocode,macos
+
+# Documentação local (não commitar)
+ANALISE_COMPLETA.md
+COMANDOS_DOCKER.md
+CONTAINERS_GUIDE.md
+REDIS_INTEGRATION_EXAMPLE.py
+ROTEIRO_APRESENTACAO.md
