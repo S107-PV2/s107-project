@@ -17,7 +17,6 @@ msg["To"] = EMAIL_DESTINO
 
 try:
     with smtplib.SMTP("sandbox.smtp.mailtrap.io", 2525) as server:
-        server.starttls()
         server.login(MAILTRAP_USER, MAILTRAP_PASS)
         server.send_message(msg)
     print("✅ E-mail enviado com sucesso para:", EMAIL_DESTINO)
