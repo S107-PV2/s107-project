@@ -63,21 +63,35 @@ python -m pip install --upgrade pip
 
         stage('Run Tests') {
             steps {
-                echo "🧪 Executando testes unitários com pytest..."
+                echo "🧪 Executando testes unitários com pytest e medindo cobertura..."
                 sh '''
                 . $VENV_DIR/bin/activate
                 mkdir -p reports
-                pytest tests/ --maxfail=1 --disable-warnings \
+
+                pytest tests/ \
+                    --maxfail=1 \
+                    --disable-warnings \
                     --junitxml=reports/report.xml \
-                    --html=reports/report.html
+                    --html=reports/report.html \
+                    --cov=. \
+                    --cov-report=xml:reports/coverage.xml \
+                    --cov-report=html:reports/htmlcov \
+                    --cov-fail-under=90
                 '''
             }
         }
 
         stage('Archive Artifacts') {
             steps {
-                echo "📦 Armazenando artefatos do build e relatórios..."
-                archiveArtifacts artifacts: 'dist/*.whl, dist/*.tar.gz, tests/**/report*.xml, reports/**/*.html', fingerprint: true
+                echo "📦 Armazenando artefatos do build, testes e cobertura..."
+                archiveArtifacts artifacts: '''
+                    dist/*.whl,
+                    dist/*.tar.gz,
+                    reports/report.xml,
+                    reports/report.html,
+                    reports/coverage.xml,
+                    reports/htmlcov/** 
+                ''', fingerprint: true
             }
         }
 
