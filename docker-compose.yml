@@ -53,8 +53,8 @@ services:
       - jenkins_home:/var/jenkins_home
     command: >
       bash -c "apt-get update &&
-               apt-get install -y python3 python3-pip &&
-               exec /usr/local/bin/jenkins.sh"
+              apt-get install -y python3 python3-pip python3-venv &&
+              exec /usr/local/bin/jenkins.sh"
 
 networks:
   default:
