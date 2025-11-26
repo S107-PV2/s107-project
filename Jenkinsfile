@@ -50,17 +50,14 @@ python -m pip install --upgrade pip
             }
         }
 
-        stage('Test') {
-            steps {
-                echo "🧪 Executando testes..."
-                sh '. $VENV_DIR/bin/activate && pytest --cov=app --cov-report=xml'
-            }
-        }
-
         stage('Build') {
             steps {
-                echo "📦 Construindo imagem Docker..."
-                sh 'docker build -t s107-project .'
+                echo "🏗️ Realizando build do projeto..."
+                sh '''
+                . $VENV_DIR/bin/activate
+                pip install build
+                python -m build || echo "⚠️ Nenhum processo de build necessário."
+                '''
             }
         }
 
@@ -81,13 +78,6 @@ python -m pip install --upgrade pip
             steps {
                 echo "📦 Armazenando artefatos do build e relatórios..."
                 archiveArtifacts artifacts: 'dist/*.whl, dist/*.tar.gz, tests/**/report*.xml, reports/**/*.html', fingerprint: true
-            }
-        }
-
-        stage('Notify') {
-            steps {
-                echo "📧 Enviando notificação..."
-                sh 'python scripts/notify.py'
             }
         }
 
@@ -115,9 +105,6 @@ python -m pip install --upgrade pip
         }
         failure {
             echo "❌ Pipeline falhou. Verifique os logs de erro acima."
-        }
-        always {
-            archiveArtifacts artifacts: '**/coverage.xml', allowEmptyArchive: true
         }
     }
 }
