@@ -41,6 +41,21 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: s107-project-jenkins
+    user: root
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    command: >
+      bash -c "apt-get update &&
+               apt-get install -y python3 python3-pip &&
+               exec /usr/local/bin/jenkins.sh"
+
 networks:
   default:
     driver: bridge
