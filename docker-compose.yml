@@ -5,6 +5,21 @@ services:
     restart: unless-stopped
     ports:
       - "8000:8000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    container_name: s107-project-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
 
   nginx:
     image: nginx:stable-alpine
@@ -26,6 +41,24 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: s107-project-jenkins
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    environment:
+      - JENKINS_OPTS=--prefix=/jenkins
+
 networks:
   default:
     driver: bridge
+
+volumes:
+  jenkins_home:
+    driver: local
+  redis_data:
+    driver: local
