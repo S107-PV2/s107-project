@@ -16,7 +16,7 @@ msg["From"] = "jenkins@flagit.com"
 msg["To"] = EMAIL_DESTINO
 
 try:
-    with smtplib.SMTP("smtp.mailtrap.io", 2525) as server:
+    with smtplib.SMTP("sandbox.smtp.mailtrap.io", 2525) as server:
         server.starttls()
         server.login(MAILTRAP_USER, MAILTRAP_PASS)
         server.send_message(msg)
