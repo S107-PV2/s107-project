@@ -52,3 +52,17 @@ async def test_get_random_flag_error(monkeypatch):
 
     with pytest.raises(httpx.ConnectError):
         await get_random_flag()
+
+@pytest.mark.asyncio
+async def test_get_countries_name_empty(monkeypatch):
+    async def mock_get(*args, **kwargs):
+        class MockResponse:
+            def json(self):
+                return []
+        return MockResponse()
+
+    monkeypatch.setattr("httpx.AsyncClient.get", mock_get)
+
+    result = await get_countries_name()
+    assert result == []
+
