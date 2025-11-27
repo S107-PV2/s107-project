@@ -97,6 +97,24 @@ python -m pip install --upgrade pip
                 }
             }
         }
+
+        stage('Create GitHub Release') {
+            steps {
+                withCredentials([string(credentialsId: 'GITHUB_TOKEN', variable: 'GH_TOKEN')]) {
+                    sh """
+                    # Cria release usando a API do GitHub via curl
+                    curl -X POST -H "Authorization: token \$GH_TOKEN" \
+                        -H "Content-Type: application/json" \
+                        -d \"{
+                            \\\"tag_name\\\": \\\"v\$BUILD_NUMBER\\\",
+                            \\\"name\\\": \\\"v\$BUILD_NUMBER\\\",
+                            \\\"body\\\": \\\"Build automatizado via Jenkins\\\"
+                        }\" \
+                        https://api.github.com/repos/S107-PV2/s107-project/releases
+                    """
+                }
+            }
+        }
     }
 
     post {
