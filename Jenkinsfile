@@ -69,7 +69,8 @@ python -m pip install --upgrade pip
                 mkdir -p reports
                 pytest tests/ --maxfail=1 --disable-warnings \
                     --junitxml=reports/report.xml \
-                    --html=reports/report.html
+                    --html=reports/report.html \
+                    --cov=. --cov-report=xml:reports/coverage.xml --cov-report=html:reports/coverage_html
                 '''
             }
         }
@@ -77,7 +78,7 @@ python -m pip install --upgrade pip
         stage('Archive Artifacts') {
             steps {
                 echo "📦 Armazenando artefatos do build e relatórios..."
-                archiveArtifacts artifacts: 'dist/*.whl, dist/*.tar.gz, tests/**/report*.xml, reports/**/*.html', fingerprint: true
+                archiveArtifacts artifacts: 'dist/*.whl, dist/*.tar.gz, tests/**/report*.xml, reports/**/*.html, reports/coverage.xml, reports/coverage_html/**', fingerprint: true
             }
         }
 
