@@ -1,7 +1,9 @@
 annotated-types==0.7.0
 anyio==4.10.0
+asyncpg==0.30.0
 certifi==2025.8.3
 click==8.2.1
+coverage==7.12.0
 dnspython==2.7.0
 email-validator==2.3.0
 fastapi==0.116.1
@@ -21,6 +23,7 @@ mdurl==0.1.2
 orjson==3.11.3
 packaging==25.0
 pluggy==1.6.0
+psycopg2-binary==2.9.11
 pydantic==2.11.7
 pydantic-extra-types==2.10.5
 pydantic-settings==2.10.1
@@ -29,6 +32,7 @@ Pygments==2.19.2
 pyproject_hooks==1.2.0
 pytest==8.4.1
 pytest-asyncio==1.1.0
+pytest-cov==7.0.0
 pytest-html==4.1.1
 pytest-metadata==3.1.1
 python-dotenv==1.1.1
@@ -48,5 +52,6 @@ typing_extensions==4.14.1
 ujson==5.11.0
 urllib3==2.5.0
 uvicorn==0.35.0
+uvloop==0.22.1
 watchfiles==1.1.0
 websockets==15.0.1
