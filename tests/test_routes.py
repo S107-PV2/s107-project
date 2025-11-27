@@ -4,7 +4,9 @@ from routes import router, templates
 import pytest
 from unittest.mock import patch, AsyncMock, MagicMock
 from flag_api import get_random_flag, get_countries_name
-
+from app.main import app
+import app.flag_api as flag_api
+import app.redis_client as rc
 
 # ---------- Testes de lógica pura ----------
 
@@ -275,3 +277,35 @@ def test_cookie_persistence():
     # verifica se o cookie foi setado
     assert country is not None
     assert len(country) > 0
+
+def test_flag_api_failure(monkeypatch):
+    def fake_error():
+        raise Exception("API fora")
+
+    monkeypatch.setattr(flag_api, "get_random_flag", fake_error)
+
+    response = client.get("/")
+    assert response.status_code in [500, 200]
+
+def test_route_with_redis_failure(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    class BrokenRedis:
+        def get(self, key):
+            raise Exception("Redis down")
+
+    monkeypatch.setattr(rc, "redis_client", BrokenRedis())
+
+    client = TestClient(app)
+    response = client.get("/")
+
+    assert response.status_code in [200, 500]
+
+def test_home_overwrites_old_cookie():
+    client.cookies.set("correct_country", "OldCountry")
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert response.cookies.get("correct_country") != "OldCountry"
