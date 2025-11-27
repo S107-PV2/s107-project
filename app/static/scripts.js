@@ -5,29 +5,24 @@ const answerInput = document.getElementById('answer');
 const current_streak = document.getElementById('current_streak');
 const best_streak = document.getElementById('best_streak');
 
-// Buscando dados no cookie do navegador
-let current_streak_cookie = get_cookie("current_streak");
-let best_streak_cookie = get_cookie("best_streak");
+// Função para atualizar streaks do Redis
+async function updateStreaks() {
+  try {
+    const res = await fetch('/redis/streak');
+    const data = await res.json();
+    current_streak.textContent = `Pontos: ${data.current_streak || 0}`;
+    best_streak.textContent = `Melhor tentativa: ${data.best_streak || 0}`;
+  } catch (err) {
+    console.error("Erro ao buscar streaks:", err);
+    current_streak.textContent = `Pontos: 0`;
+    best_streak.textContent = `Melhor tentativa: 0`;
+  }
+}
 
 // Função é executada ao carregar a página
 addEventListener("DOMContentLoaded", async (event) => {
-  // verifica se já possui o cookie com a tentativa atual
-  if (current_streak_cookie) {
-    current_streak.textContent = `Pontos: ${current_streak_cookie}`
-
-  } else { // é criado caso ainda não tenha no cookie
-    document.cookie = "current_streak=0"
-    current_streak.textContent = `Pontos: ${current_streak_cookie}`
-  }
-
-  // Verifica se já possui a melhor tentativa no cookie
-  if (best_streak_cookie) {
-    best_streak.textContent = `Melhor tentativa: ${best_streak_cookie}`
-
-  } else { // é criado caso ainda não tenha no cookie
-    document.cookie = "best_streak=0"
-    best_streak.textContent = `Melhor tentativa: ${best_streak_cookie}`
-  }
+  // Atualiza streaks do Redis
+  await updateStreaks();
 
   // Adicionando sugestões no input
   const countries_datalist = document.getElementById("suggestions");
@@ -42,8 +37,6 @@ addEventListener("DOMContentLoaded", async (event) => {
   } catch (err) {
     console.error("Erro ao buscar países:", err);
   }
-
-
 });
 
 // Ao enviar o formulário
@@ -63,58 +56,41 @@ form.addEventListener('submit', async (e) => {
     });
 
     const data = await res.json();
-    if (data.is_guess_correct) { // Usuário acertou, incrementa 1 no current_streak
-      if (current_streak_cookie !== null && current_streak_cookie !== undefined) { // Se cookie === 0, if entende como false
-        current_streak_cookie += 1;
-        document.cookie = `current_streak=${current_streak_cookie}`
-        current_streak.textContent = `Pontos: ${current_streak_cookie}`;
-        swal("Parabéns!", "Você acertou o país.", "success");
-        swal({
-          title: "Parabéns!",
-          text: "Você acertou o país.",
-          icon: "success",
-        })
-          .then(_ => {
-            window.location.reload();
-          });
-      } else { // Caso tenha acertado de primeira e ainda não tenha variável nos cookies
-        document.cookie = `current_streak=1`;
-        current_streak.textContent = `Pontos: 1`;
-      }
+    
+    if (data.is_guess_correct) {
+      // Atualiza streak do Redis
+      current_streak.textContent = `Pontos: ${data.current_streak}`;
+      best_streak.textContent = `Melhor tentativa: ${data.best_streak}`;
+      
+      swal({
+        title: "Parabéns!",
+        text: "Você acertou o país.",
+        icon: "success",
+      })
+      .then(_ => {
+        window.location.reload();
+      });
 
-      if (current_streak_cookie > best_streak_cookie) {
-        best_streak_cookie = current_streak_cookie;
-        best_streak.textContent = `Melhor tentativa: ${best_streak_cookie}`;
-        document.cookie = `best_streak=${best_streak_cookie}`;
-      }
-
-    } else { // Caso usuário tenha errado, streak volta pra zero
-      document.cookie = `current_streak=0`;
-      current_streak.textContent = `Pontos: 0`;
+    } else {
+      // Atualiza streak do Redis
+      current_streak.textContent = `Pontos: ${data.current_streak}`;
+      best_streak.textContent = `Melhor tentativa: ${data.best_streak}`;
 
       swal({
         title: "Errooou!",
         text: "A resposta correta era " + data.correct_flag,
         icon: "error",
       })
-        .then(_ => {
-          window.location.reload();
-        });
+      .then(_ => {
+        window.location.reload();
+      });
     }
   } catch (err) {
-    // Qualquer erro de script solta no console do navegador
-    console.log(`Error: ${err.message}`)
+    console.error("Erro ao enviar resposta:", err);
+    swal({
+      title: "Erro!",
+      text: "Ocorreu um erro ao processar sua resposta.",
+      icon: "error",
+    });
   }
 });
-
-function get_cookie(id) {
-  const cookies = document.cookie.split(";");
-  for (const cookie of cookies) {
-    if (cookie.includes(id)) {
-      const cookieArray = cookie.split("=");
-      const value = parseInt(cookieArray[cookieArray.length - 1]);
-      return value;
-    }
-  }
-  return null;
-}
