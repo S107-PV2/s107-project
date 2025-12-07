@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flag-it"
+version = "0.1.0"
+description = "Projeto Flag-It"
+authors = [
+  { name="Thomas Victor Dias Carvalho", email="thomasvictordias@outlook.com" }
+]
+dependencies = [
+  "fastapi",
+  "uvicorn"
+]
+
+[tool.setuptools]
+packages = []
