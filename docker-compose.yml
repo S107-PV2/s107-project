@@ -5,21 +5,6 @@ services:
     restart: unless-stopped
     ports:
       - "8000:8000"
-    environment:
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
-    depends_on:
-      - redis
-
-  redis:
-    image: redis:7-alpine
-    container_name: s107-project-redis
-    restart: unless-stopped
-    # ports:
-      # - "6379:6379"
-    volumes:
-      - redis_data:/data
-    command: redis-server --appendonly yes
 
   nginx:
     image: nginx:stable-alpine
@@ -32,6 +17,19 @@ services:
     depends_on:
       - web
 
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: s107-project-jenkins
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
+
   portainer:
     image: portainer/portainer-ce:latest
     container_name: s107-project-portainer
@@ -41,25 +39,17 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
 
-  jenkins:
-    build:
-      context: .
-      dockerfile: jenkins.Dockerfile
-    container_name: s107-project-jenkins
-    user: root
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: s107-project-mailhog
     restart: unless-stopped
     ports:
-      - "8081:8080"
-      - "50000:50000"
-    volumes:
-      - jenkins_home:/var/jenkins_home
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  jenkins_home:
 
 networks:
   default:
     driver: bridge
-
-volumes:
-  jenkins_home:
-    driver: local
-  redis_data:
-    driver: local
