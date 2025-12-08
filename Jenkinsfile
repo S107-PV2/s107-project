@@ -1,99 +1,60 @@
 pipeline {
     agent any
 
-    environment {
-        VENV_DIR = "venv"
-        PYTHON = "python3"
-    }
-
     stages {
-        stage('Checkout') {
-            steps {
-                echo "📦 Clonando repositório..."
-                checkout([
-                    $class: 'GitSCM',
-                    branches: [[name: '*/main']],
-                    userRemoteConfigs: [[
-                        url: 'https://github.com/S107-PV2/s107-project.git',
-                        credentialsId: 'PAT_Jenkins'
-                    ]]
-                ])
-            }
-        }
-
-        stage('Setup Python Environment') {
-            steps {
-                echo "🐍 Criando ambiente virtual..."
-                sh '''
-if command -v $PYTHON &> /dev/null
-then
-    echo "✅ Python encontrado: $($PYTHON --version)"
-else
-    echo "❌ Python3 não encontrado no ambiente Jenkins."
-    exit 1
-fi
-
-$PYTHON -m venv $VENV_DIR
-. $VENV_DIR/bin/activate
-python -m pip install --upgrade pip
-'''
-            }
-        }
-
         stage('Install Dependencies') {
             steps {
-                echo "📚 Instalando dependências..."
-                sh '''
-                . $VENV_DIR/bin/activate
-                pip install -r requirements.txt
-                '''
-            }
-        }
-
-        stage('Build') {
-            steps {
-                echo "🏗️ Realizando build do projeto..."
-                sh '''
-                . $VENV_DIR/bin/activate
-                pip install build
-                python -m build || echo "⚠️ Nenhum processo de build necessário."
+                echo "Instalando dependencias..."
+                bat '''
+                    "C:\\Program Files\\Python312\\python.exe" --version
+                    "C:\\Program Files\\Python312\\python.exe" -m pip install --upgrade pip
+                    "C:\\Program Files\\Python312\\python.exe" -m pip install -r requirements.txt
+                    "C:\\Program Files\\Python312\\python.exe" -m pip install build
                 '''
             }
         }
 
         stage('Run Tests') {
             steps {
-                echo "🧪 Executando testes unitários com pytest..."
-                sh '''
-                . $VENV_DIR/bin/activate
-                mkdir -p reports
-                pytest tests/ --maxfail=1 --disable-warnings \
-                    --junitxml=reports/report.xml \
-                    --html=reports/report.html \
-                    --cov=. --cov-report=xml:reports/coverage.xml --cov-report=html:reports/coverage_html
+                echo "Executando testes unitarios com pytest e cobertura..."
+                bat '''
+                    if not exist reports mkdir reports
+                    "C:\\Program Files\\Python312\\python.exe" -m pytest tests/ --maxfail=1 --disable-warnings --junitxml=reports/report.xml --html=reports/report.html --self-contained-html --cov=app --cov-report=xml:reports/coverage.xml --cov-report=html:reports/coverage_html --cov-report=term-missing --cov-fail-under=90
+                '''
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo "Realizando build do projeto (empacotamento)..."
+                bat '''
+                    "C:\\Program Files\\Python312\\python.exe" -m build
+                    dir dist
                 '''
             }
         }
 
         stage('Archive Artifacts') {
             steps {
-                echo "📦 Armazenando artefatos do build e relatórios..."
-                archiveArtifacts artifacts: 'dist/*.whl, dist/*.tar.gz, tests/**/report*.xml, reports/**/*.html, reports/coverage.xml, reports/coverage_html/**', fingerprint: true
+                echo "Armazenando artefatos do build e relatorios..."
+                archiveArtifacts artifacts: 'dist/*.whl, dist/*.tar.gz, reports/report.xml, reports/report.html, reports/coverage.xml, reports/coverage_html/**/*', 
+                                fingerprint: true, 
+                                allowEmptyArchive: false
             }
         }
 
         stage('Notification'){
-
             steps {
-                echo '📩 Enviando notificação por e-mail...'
+                echo 'Enviando notificacao por e-mail...'
                 withCredentials([
                     string(credentialsId: 'EMAIL_DESTINO', variable: 'EMAIL_DESTINO'),
-                    usernamePassword(credentialsId: 'mailtrap-smtp', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')
+                    usernamePassword(credentialsId: 'mailtrap-smtp', usernameVariable: 'SMTP_USER', passwordVariable: 'SMTP_PASS')
                 ]) {
-                    sh '''
+                    bat '''
                         cd scripts
-                        chmod 775 shell.sh
-                        ./shell.sh
+                        set USERNAME=%SMTP_USER%
+                        set PASSWORD=%SMTP_PASS%
+                        "C:\\Program Files\\Python312\\python.exe" notify.py
                     '''
                 }
             }
@@ -101,11 +62,15 @@ python -m pip install --upgrade pip
     }
 
     post {
+        always {
+            echo 'Limpeza pos-pipeline...'
+            cleanWs(deleteDirs: true)
+        }
         success {
-            echo "✅ Pipeline concluído com sucesso!"
+            echo '[SUCCESS] Pipeline executado com sucesso!'
         }
         failure {
-            echo "❌ Pipeline falhou. Verifique os logs de erro acima."
+            echo '[FAILURE] Pipeline falhou!'
         }
     }
 }
