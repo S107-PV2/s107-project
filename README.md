@@ -173,10 +173,10 @@ Script `scripts/shell.sh` com **EMAIL_DESTINO** como variável de ambiente
 - [x] Volumes persistentes
 
 ## 👨‍💻 Autors
-Bianca Ribeiro de Souza
-Felipe Santos de Souza
-Lavínia Vitória Ribeiro Amaral
-Thomas Victor Dias Carvalho
+- Bianca Ribeiro de Souza
+- Felipe Santos de Souza
+- Lavínia Vitória Ribeiro Amaral
+- Thomas Victor Dias Carvalho
 
 ## 🚩 Feature Flags - Sistema de Toggles
 
