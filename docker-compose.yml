@@ -1,11 +1,33 @@
 services:
+  # Aplicação web (via Dockerfile)
   web:
     build: .
-    container_name: s107-project
+    container_name: s107-project-web
     restart: unless-stopped
     ports:
       - "8000:8000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+    networks:
+      - app-network
 
+  # Redis para cache e persistência (via DockerHub)
+  redis:
+    image: redis:7-alpine
+    container_name: s107-project-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - app-network
+
+  # Nginx como proxy reverso
   nginx:
     image: nginx:stable-alpine
     container_name: s107-project-nginx
@@ -16,9 +38,14 @@ services:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - web
+    networks:
+      - app-network
 
+  # Jenkins para CI/CD (via jenkins.Dockerfile)
   jenkins:
-    image: jenkins/jenkins:lts
+    build:
+      context: .
+      dockerfile: jenkins.Dockerfile
     container_name: s107-project-jenkins
     restart: unless-stopped
     ports:
@@ -29,27 +56,13 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
-
-  portainer:
-    image: portainer/portainer-ce:latest
-    container_name: s107-project-portainer
-    restart: unless-stopped
-    ports:
-      - "9000:9000"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-
-  mailhog:
-    image: mailhog/mailhog:latest
-    container_name: s107-project-mailhog
-    restart: unless-stopped
-    ports:
-      - "1025:1025"
-      - "8025:8025"
+    networks:
+      - app-network
 
 volumes:
   jenkins_home:
+  redis_data:
 
 networks:
-  default:
+  app-network:
     driver: bridge
