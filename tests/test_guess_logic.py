@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from fastapi import FastAPI
 from routes import router
+from unittest.mock import MagicMock
 
 
 # monta app de teste
@@ -16,6 +17,13 @@ def test_guess_correct(monkeypatch):
         return {"flag": "url_fake", "name": "Brasil"}
 
     monkeypatch.setattr("routes.get_random_flag", mock_random_flag)
+    
+    # Mock do redis_client
+    mock_redis = MagicMock()
+    mock_redis.get.return_value = "Brasil"
+    mock_redis.set.return_value = True
+    mock_redis.incr.return_value = 2
+    monkeypatch.setattr("routes.redis_client", mock_redis)
 
     # Primeiro acessa a home para setar o cookie
     response = client.get("/")
@@ -35,6 +43,13 @@ def test_guess_incorrect(monkeypatch):
         return {"flag": "url_fake", "name": "Brasil"}
 
     monkeypatch.setattr("routes.get_random_flag", mock_random_flag)
+    
+    # Mock do redis_client
+    mock_redis = MagicMock()
+    mock_redis.get.return_value = "Brasil"
+    mock_redis.set.return_value = True
+    mock_redis.incr.return_value = 1
+    monkeypatch.setattr("routes.redis_client", mock_redis)
 
     # acessa home para setar cookie
     client.get("/")

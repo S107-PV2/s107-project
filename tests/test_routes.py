@@ -30,7 +30,13 @@ def test_home_sets_cookie():
     assert "correct_country" in response.cookies
 
 # testa um palpite correto
-def test_guess_correct():
+def test_guess_correct(monkeypatch):
+    # Mock do redis_client
+    mock_redis = MagicMock()
+    mock_redis.get.return_value = "Brasil"
+    mock_redis.incr.return_value = 1
+    monkeypatch.setattr("routes.redis_client", mock_redis)
+    
     # simula o cookie com o país "Brasil"
     client.cookies.set("correct_country", "Brasil")
 
@@ -40,7 +46,12 @@ def test_guess_correct():
     assert data["is_guess_correct"] is True
 
 # teste para palpite errado
-def test_guess_wrong():
+def test_guess_wrong(monkeypatch):
+    # Mock do redis_client
+    mock_redis = MagicMock()
+    mock_redis.get.return_value = "Brasil"
+    monkeypatch.setattr("routes.redis_client", mock_redis)
+    
     # simula o cookie com o país "Brasil"
     client.cookies.set("correct_country", "Brasil")
 
@@ -97,7 +108,12 @@ def test_home_calls_api_and_renders(mock_get_flag):
     assert response.cookies.get("correct_country") == "Brazil"
 
 # testa palpite com case insensitive
-def test_guess_case_insensitive():
+def test_guess_case_insensitive(monkeypatch):
+    # Mock do redis_client
+    mock_redis = MagicMock()
+    mock_redis.get.return_value = "United States"
+    monkeypatch.setattr("routes.redis_client", mock_redis)
+    
     client.cookies.set("correct_country", "United States")
     
     # testa com diferentes variações de case
@@ -111,7 +127,11 @@ def test_guess_case_insensitive():
     assert response.json()["is_guess_correct"] is True
 
 # testa resposta incorreta retorna país correto
-def test_guess_wrong_returns_correct_country():
+def test_guess_wrong_returns_correct_country(monkeypatch):
+    # Mock do redis_client
+    mock_redis = MagicMock()
+    mock_redis.get.return_value = "Japan"
+    monkeypatch.setattr("routes.redis_client", mock_redis)
     client.cookies.set("correct_country", "Japan")
     
     response = client.post("/guess", json={"answer": "China"})
@@ -133,7 +153,12 @@ def test_get_names_returns_sorted_list(mock_get_names):
     assert countries == sorted(countries)
 
 # testa múltiplas tentativas consecutivas
-def test_multiple_guesses_in_sequence():
+def test_multiple_guesses_in_sequence(monkeypatch):
+    # Mock do redis_client
+    mock_redis = MagicMock()
+    mock_redis.get.return_value = "France"
+    monkeypatch.setattr("routes.redis_client", mock_redis)
+    
     client.cookies.set("correct_country", "France")
     
     # primeira tentativa errada
@@ -195,7 +220,12 @@ async def test_get_countries_name_api_format(mock_get):
     assert result == sorted(result)  # verifica se está ordenado
 
 # testa países com nomes especiais/acentos
-def test_guess_with_special_characters():
+def test_guess_with_special_characters(monkeypatch):
+    # Mock do redis_client
+    mock_redis = MagicMock()
+    mock_redis.get.return_value = "France"
+    monkeypatch.setattr("routes.redis_client", mock_redis)
+    
     client.cookies.set("correct_country", "France")
     
     # testa com acentos na resposta
@@ -203,7 +233,11 @@ def test_guess_with_special_characters():
     assert response.json()["is_guess_correct"] is True
 
 # testa cookie não definido
-def test_guess_without_cookie():
+def test_guess_without_cookie(monkeypatch):
+    # Mock do redis_client para falhar
+    mock_redis = MagicMock()
+    mock_redis.get.side_effect = Exception("Redis error")
+    monkeypatch.setattr("routes.redis_client", mock_redis)
     # limpa os cookies
     client.cookies.clear()
     
@@ -230,7 +264,12 @@ def test_home_template_context(mock_get_flag):
     assert b"<!DOCTYPE html>" in response.content or b"<html" in response.content
 
 # testa resposta vazia no palpite
-def test_guess_with_empty_answer():
+def test_guess_with_empty_answer(monkeypatch):
+    # Mock do redis_client
+    mock_redis = MagicMock()
+    mock_redis.get.return_value = "Canada"
+    monkeypatch.setattr("routes.redis_client", mock_redis)
+    
     client.cookies.set("correct_country", "Canada")
     
     response = client.post("/guess", json={"answer": ""})
