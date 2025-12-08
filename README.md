@@ -110,14 +110,14 @@ Os relatórios de cobertura são gerados em `reports/coverage_html/`
 
 ## 📦 Build e Deploy
 
-### Build do Pacote (setuptools, não Maven ✅)
+### Build do Pacote (setuptools)
 ```bash
 pip install build
 python -m build
 # Gera dist/*.whl e dist/*.tar.gz
 ```
 
-### Push para Docker Hub (Questão 2)
+### Push para Docker Hub 
 ```bash
 docker login
 docker tag s107-project-main-web:latest <seu-usuario>/flag-it:latest
@@ -135,7 +135,7 @@ docker push <seu-usuario>/flag-it:latest
 - Artefatos salvos: .whl, .tar.gz, relatórios de teste e cobertura
 
 ## 📧 Notificação
-Script `scripts/shell.sh` com **EMAIL_DESTINO** como variável de ambiente (não hardcoded) ✅
+Script `scripts/shell.sh` com **EMAIL_DESTINO** como variável de ambiente
 
 ## 🗂️ Estrutura
 ```
@@ -161,23 +161,26 @@ Script `scripts/shell.sh` com **EMAIL_DESTINO** como variável de ambiente (não
 - Relatórios: JUnit XML, HTML, Coverage
 
 ## 📝 Checklist Requisitos S107
-- [x] Sistema funcional (não exemplo de aula)
+- [x] Sistema funcional
 - [x] 90%+ cobertura de testes
-- [x] Não Maven (setuptools ✅)
+- [x] setuptools
 - [x] Jenkins container com Python via Dockerfile
 - [x] Pipeline: Testes → Build → Artifacts → Notification
 - [x] E-mail não hardcoded (variável ambiente)
-- [x] Pipeline via Jenkinsfile (não GUI)
+- [x] Pipeline via Jenkinsfile
 - [x] 4 containers: web (dockerfile), redis (dockerhub), nginx, jenkins
 - [x] Comunicação web↔redis
 - [x] Volumes persistentes
 
-## 👨‍💻 Autor
+## 👨‍💻 Autors
+Bianca Ribeiro de Souza
+Felipe Santos de Souza
+Lavínia Vitória Ribeiro Amaral
 Thomas Victor Dias Carvalho
 
 ## 🚩 Feature Flags - Sistema de Toggles
 
-O projeto implementa um sistema de **Feature Flags** (Feature Toggles) para controle de funcionalidades em tempo real, uma prática avançada de DevOps que permite:
+O projeto implementa um sistema de **Feature Flags** (Feature Toggles) para controle de funcionalidades em tempo real, uma prática de DevOps que permite:
 - **A/B Testing**: Habilitar features apenas para um grupo de usuários
 - **Zero-Downtime Deployments**: Implementar código novo desabilitado e ativá-lo quando estiver pronto
 - **Rollback Instantâneo**: Desabilitar features problemáticas sem redeploy
@@ -190,12 +193,12 @@ O projeto implementa um sistema de **Feature Flags** (Feature Toggles) para cont
 
 ### 📋 Feature Flags Disponíveis
 
-| Flag | Descrição | Padrão |
-|------|-----------|--------|
-| `enable_streak_system` | Sistema de sequência de acertos | `true` |
-| `enable_redis_cache` | Cache de dados no Redis | `true` |
-| `enable_difficulty_mode` | Modo de dificuldade (futuro) | `false` |
-| `enable_hints` | Sistema de dicas (futuro) | `false` |
+|           Flag           |            Descrição            | Padrão |
+|--------------------------|---------------------------------|--------|
+| `enable_streak_system`   | Sistema de sequência de acertos | `true` |
+| `enable_redis_cache`     | Cache de dados no Redis         | `true` |
+| `enable_difficulty_mode` | Modo de dificuldade (futuro)    | `false`|
+| `enable_hints`           | Sistema de dicas (futuro)       | `false`|
 
 ### 🌐 Endpoints da API
 
@@ -320,8 +323,6 @@ async def verify_admin_token(x_admin_token: str = Header()):
 async def update_feature_flag(...):
     ...
 ```
-
-## 📄 Licença
 
 Para rodar os testes do projeto, utilize o framework `pytest`. Os testes utilizam o `TestClient` do FastAPI para simular requisições HTTP à aplicação, permitindo validar as rotas e respostas do servidor. Além disso, funções assíncronas são mockadas para garantir que os testes sejam determinísticos e independentes de fatores externos.
 
