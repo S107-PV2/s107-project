@@ -2,22 +2,29 @@ import os
 import smtplib
 from email.mime.text import MIMEText
 
-# Variável de ambiente para o e-mail
-email = os.getenv("EMAIL")
+# Variáveis de ambiente
+email_destino = os.getenv("EMAIL_DESTINO")
+smtp_user = os.getenv("USERNAME")
+smtp_pass = os.getenv("PASSWORD")
 
-if not email:
-    raise ValueError("Variável de ambiente EMAIL não definida.")
+if not email_destino:
+    raise ValueError("Variável de ambiente EMAIL_DESTINO não definida.")
+
+if not smtp_user or not smtp_pass:
+    raise ValueError("Credenciais SMTP não definidas.")
 
 # Configuração do e-mail
-msg = MIMEText("Pipeline executado com sucesso!")
-msg["Subject"] = "Notificação do Pipeline"
-msg["From"] = email
-msg["To"] = email
+msg = MIMEText("O pipeline foi executado com sucesso!")
+msg["Subject"] = "Status do Jenkins - Pipeline Concluído"
+msg["From"] = "jenkins@flagit.com"
+msg["To"] = email_destino
 
-# Enviar e-mail
-with smtplib.SMTP("smtp.gmail.com", 587) as server:
-    server.starttls()
-    server.login(email, os.getenv("EMAIL_PASSWORD"))
-    server.sendmail(email, [email], msg.as_string())
-
-print("Notificação enviada com sucesso!")
+try:
+    # Enviar e-mail via Mailtrap
+    with smtplib.SMTP("sandbox.smtp.mailtrap.io", 2525) as server:
+        server.login(smtp_user, smtp_pass)
+        server.send_message(msg)
+    print(f"[OK] E-mail enviado com sucesso para: {email_destino}")
+except Exception as e:
+    print(f"[ERRO] Erro ao enviar e-mail: {e}")
+    raise
