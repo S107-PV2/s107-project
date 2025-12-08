@@ -19,7 +19,11 @@ def test_redis_streak_disabled():
 
     resp = client.get("/redis/streak")
     assert resp.status_code == 200
-    assert resp.json() == {"current_streak": 0, "best_streak": 0, "redis_enabled": False}
+    result = resp.json()
+    assert result["current_streak"] == 0
+    assert result["best_streak"] == 0
+    assert result["redis_enabled"] is False
+    assert result["streak_system_enabled"] is False
 
 
 def test_redis_reset_disabled():
