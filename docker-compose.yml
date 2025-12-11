@@ -1,10 +1,7 @@
 services:
   # Aplicação web (via Dockerfile - target web)
   web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: web
+    image: laviniaribeiro/flag-it:latest 
     container_name: s107-project-web
     restart: unless-stopped
     ports:
