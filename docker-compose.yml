@@ -1,7 +1,10 @@
 services:
-  # Aplicação web (via Dockerfile)
+  # Aplicação web (via Dockerfile - target web)
   web:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
     container_name: s107-project-web
     restart: unless-stopped
     ports:
@@ -41,15 +44,16 @@ services:
     networks:
       - app-network
 
-  # Jenkins para CI/CD (via jenkins.Dockerfile)
+  # Jenkins para CI/CD (via Dockerfile - target jenkins)
   jenkins:
     build:
       context: .
-      dockerfile: jenkins.Dockerfile
+      dockerfile: Dockerfile
+      target: jenkins
     container_name: s107-project-jenkins
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "8081:8080"
       - "50000:50000"
     volumes:
       - jenkins_home:/var/jenkins_home
